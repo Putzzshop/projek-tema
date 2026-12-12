@@ -1,45 +1,96 @@
-name: Build Pterodactyl Custom Theme
+name: Build Pterodactyl Theme Package
 
 on:
   push:
     branches:
       - main
       - master
-      - 1.0-develop
-  workflow_dispatch: # Agar bisa dijalankan manual dari tab Actions
+  workflow_dispatch:
+    inputs:
+      panel_version:
+        description: 'Tag rilis Pterodactyl Panel (misal: v1.15.3 atau v1.11.11)'
+        required: true
+        default: 'v1.15.3'
 
 jobs:
-  build-assets:
+  build-theme:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout Repo Tema Anda
         uses: actions/checkout@v4
+        with:
+          path: theme
+
+      - name: Checkout Pterodactyl Panel Resmi
+        uses: actions/checkout@v4
+        with:
+          repository: pterodactyl/panel
+          ref: ${{ github.event.inputs.panel_version || 'v1.15.3' }}
+          path: panel
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
           cache: 'yarn'
+          cache-dependency-path: panel/yarn.lock
 
-      - name: Install Dependencies
+      - name: Terapkan Tema ke Source Panel
+        run: |
+          chmod +x theme/scripts/apply-theme.sh
+          ./theme/scripts/apply-theme.sh panel
+
+      - name: Install Dependencies Panel
+        working-directory: panel
         run: yarn install --frozen-lockfile
 
-      - name: Build Production Theme Assets
+      - name: Build Production Assets
+        working-directory: panel
         env:
           NODE_OPTIONS: --openssl-legacy-provider --max-old-space-size=4096
         run: yarn build:production
 
-      - name: Package Compiled Theme
+      - name: Bungkus Hasil Build Tema
+        working-directory: panel
         run: |
-          tar -czf theme-build.tar.gz \
+          tar -czf ../theme-build.tar.gz \
             public/assets \
             public/favicons \
             resources/views/templates/wrapper.blade.php
 
-      - name: Upload Theme Artifact
+      - name: Upload Artifact Siap Pasang
         uses: actions/upload-artifact@v4
         with:
-          name: pterodactyl-custom-theme
+          name: pterodactyl-theme-build
           path: theme-build.tar.gz
           retention-days: 14
+
+      # ===================================================================
+      # OPSIONAL: AUTO-DEPLOY KE VPS VIA SSH
+      # Hapus tanda '#' di bawah ini jika ingin otomatis terkirim ke VPS.
+      # Tambahkan Secrets di GitHub: VPS_HOST, VPS_USER, VPS_SSH_KEY
+      # ===================================================================
+      # - name: Upload & Pasang Otomatis ke VPS
+      #   uses: appleboy/scp-action@v0.1.7
+      #   with:
+      #     host: ${{ secrets.VPS_HOST }}
+      #     username: ${{ secrets.VPS_USER }}
+      #     key: ${{ secrets.VPS_SSH_KEY }}
+      #     source: "theme-build.tar.gz"
+      #     target: "/tmp"
+      #
+      # - name: Extract & Apply di VPS
+      #   uses: appleboy/ssh-action@v1.2.0
+      #   with:
+      #     host: ${{ secrets.VPS_HOST }}
+      #     username: ${{ secrets.VPS_USER }}
+      #     key: ${{ secrets.VPS_SSH_KEY }}
+      #     script: |
+      #       cd /var/www/pterodactyl
+      #       tar -czf /root/ptero-asli-backup.tar.gz public/assets public/favicons resources/views/templates/wrapper.blade.php || true
+      #       tar -xzf /tmp/theme-build.tar.gz -C /var/www/pterodactyl
+      #       rm -f /tmp/theme-build.tar.gz
+      #       chown -R www-data:www-data /var/www/pterodactyl/*
+      #       php artisan view:clear
+      #       php artisan config:clear
