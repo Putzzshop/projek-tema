@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+        
+            <defs>
+                <clipPath id="clip-shape">
+                    <rect width="100%" height="100%" rx="40px" ry="40px" />
+                </clipPath>
+            </defs>
+        
+		<defs>
+			
+				<filter id="shadow-0" x="-200%" y="-200%" width="500%" height="500%">
+					<feDropShadow
+						dx="0"
+						dy="4.388571428571429"
+						stdDeviation="8.045714285714286"
+						flood-color="#5e6ad2"
+						flood-opacity="0.45"
+					/>
+				</filter>
+			
+		</defs>
+        <g clip-path="url(#clip-shape)">
+            
+            <defs>
+                <linearGradient id="bg-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#0a0f1c" /><stop offset="100%" stop-color="#18213a" />
+                </linearGradient>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#bg-grad)" />
+        
+			
+				<defs>
+					
+			<pattern id="bg-pattern" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse">
+				<rect x="0" y="0" width="10" height="10" fill="#5e6ad2" />
+				<rect x="10" y="10" width="10" height="10" fill="#5e6ad2" />
+			</pattern>
+		
+				</defs>
+				<rect width="100%" height="100%" fill="url(#bg-pattern)" opacity="0.15" />
+			
+            <g transform="translate(256, 234) scale(1.3671875, 1.3671875) rotate(0) translate(-128, -128)" opacity="1" style="mix-blend-mode: normal" filter="url(#shadow-0)">
+			<title xmlns="http://www.w3.org/2000/svg" fill="#5e6ad2">ph:stack-fill</title>
+<g xmlns="http://www.w3.org/2000/svg" fill="#5e6ad2"><path d="m220 169.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82" fill="#5e6ad2"/><path d="m220 121.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82" fill="#5e6ad2"/><path d="m28 86.91l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 0 0 0-13.82l-96-56a8 8 0 0 0-8.06 0l-96 56a8 8 0 0 0 0 13.82" fill="#5e6ad2"/></g>
+		</g>
+			
+        </g>
+    </svg>
