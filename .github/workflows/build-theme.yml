@@ -1,0 +1,45 @@
+name: Build Pterodactyl Custom Theme
+
+on:
+  push:
+    branches:
+      - main
+      - master
+      - 1.0-develop
+  workflow_dispatch: # Agar bisa dijalankan manual dari tab Actions
+
+jobs:
+  build-assets:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'yarn'
+
+      - name: Install Dependencies
+        run: yarn install --frozen-lockfile
+
+      - name: Build Production Theme Assets
+        env:
+          NODE_OPTIONS: --openssl-legacy-provider --max-old-space-size=4096
+        run: yarn build:production
+
+      - name: Package Compiled Theme
+        run: |
+          tar -czf theme-build.tar.gz \
+            public/assets \
+            public/favicons \
+            resources/views/templates/wrapper.blade.php
+
+      - name: Upload Theme Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pterodactyl-custom-theme
+          path: theme-build.tar.gz
+          retention-days: 14
